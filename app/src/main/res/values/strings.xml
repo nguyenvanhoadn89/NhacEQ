@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nhạc Youtube EQ</string>
+    <string name="app_name">Play Youtube EQ</string>
     <string name="search_hint">Tìm bài hát, ca sĩ…</string>
     <string name="search">Tìm kiếm</string>
     <string name="filter_songs">Bài hát</string>
@@ -113,6 +113,7 @@
     <string name="equalizer">Bộ chỉnh âm (EQ)</string>
     <string name="eq_bands">Mười cần gạt EQ từ 31 Hz đến 16 kHz</string>
     <string name="bass">Tăng bass</string>
+    <string name="treble">Chỉnh treble</string>
     <string name="preamp">Âm lượng trước EQ</string>
     <string name="width">Mở rộng stereo</string>
     <string name="reset">Đặt lại</string>

@@ -59,7 +59,7 @@ public class EqEngineTest {
     @Test
     public void measuredResponseMatchesFormula() {
         EqConfig config = EqConfig.flat()
-                .withGains(new float[]{6, 5, 3, 0, -2, 0, 1, 3, 4, 5}).withBass(6).withPreamp(-3);
+                .withGains(new float[]{6, 5, 3, 0, -2, 0, 1, 3, 4, 5}).withBass(6).withTreble(-5).withPreamp(-3);
         EqEngine engine = new EqEngine(RATE, 2);
         engine.setConfig(config);
         for (double hz : new double[]{40, 90, 440, 1500, 7000, 15000}) {
@@ -75,11 +75,21 @@ public class EqEngineTest {
     }
 
     @Test
+    public void trebleRaisesAndCutsHighsOnly() {
+        for (float gain : new float[]{12, -12}) {
+            EqConfig config = EqConfig.flat().withTreble(gain);
+            assertEquals(gain, measureDb(config, 18000), 0.5);
+            assertEquals(gain / 2, measureDb(config, 6000), 0.2);
+            assertEquals(0, measureDb(config, 500), 0.1);
+        }
+    }
+
+    @Test
     public void extremeSettingsNeverClip() {
         float[] gains = new float[EqConfig.BANDS];
         java.util.Arrays.fill(gains, 12);
         EqEngine engine = new EqEngine(RATE, 2);
-        engine.setConfig(new EqConfig(true, gains, 12, 12, 1));
+        engine.setConfig(new EqConfig(true, gains, 12, 12, 12, 1));
         java.util.Random random = new java.util.Random(1);
         for (int i = 0; i < RATE * 3; i++) {
             float[] y = engine.process(new float[]{random.nextFloat() * 2 - 1, random.nextFloat() * 2 - 1});
@@ -92,7 +102,7 @@ public class EqEngineTest {
         float[] gains = new float[EqConfig.BANDS];
         java.util.Arrays.fill(gains, 12);
         EqEngine engine = new EqEngine(22050, 1);
-        engine.setConfig(EqConfig.flat().withGains(gains));
+        engine.setConfig(EqConfig.flat().withGains(gains).withTreble(12));
         for (int i = 0; i < 22050; i++) {
             float y = engine.process(new float[]{i == 0 ? 1 : 0})[0];
             assertTrue(!Float.isNaN(y) && Math.abs(y) <= 1);

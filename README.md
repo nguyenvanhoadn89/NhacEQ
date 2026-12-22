@@ -1,40 +1,61 @@
-# Nhạc Youtube EQ
+# Play Youtube EQ
 
-App nghe nhạc từ YouTube cho Android 6.0 trở lên, có bộ chỉnh âm (EQ) 10 băng.
+App Android nghe nhạc và xem video YouTube, có bộ chỉnh âm (EQ) 10 băng. Chạy được từ **Android 6.0**.
+
+<img src="docs/eq.png" alt="Màn hình chỉnh âm" width="300">
 
 ## Cài đặt
 
-Chép `NhacYoutubeEQ-1.6.apk` vào điện thoại, mở tệp và cho phép cài từ "Nguồn không xác định".
+1. Tải tệp APK mới nhất ở trang [Releases](https://github.com/nguyenvanhoadn89/NhacEQ/releases/latest).
+2. Mở tệp trên điện thoại và cho phép cài từ "Nguồn không xác định".
+
+Bản 1.5 trở về trước ký bằng khoá khác nên phải gỡ ra trước khi cài. Từ bản 1.6, app tự báo khi có bản mới, và
+có thể kiểm tra trong **Cài đặt > Kiểm tra cập nhật**.
 
 ## Tính năng
 
-- Trang chủ gợi ý theo các bài nghe gần đây, tải thêm khi cuộn
-- Tab Thịnh hành: Top 100 Việt Nam và thế giới của YouTube Music
-- Tìm bài hát (YouTube Music) hoặc video
-- Tải nhạc về máy dạng MP3 (mặc định) hoặc M4A, tự chọn thư mục lưu. Chỉ nên tải nội dung bạn có quyền dùng
-- Hai chế độ: chỉ nghe nhạc, hoặc xem video (240p – 720p). Khi toàn màn hình, chạm để hiện thanh công cụ,
-  vuốt lên để xem thêm video gợi ý, vuốt xuống để ẩn
-- Đăng nhập Google để nghe playlist và video đã thích
+**Nghe và xem**
+
+- Gợi ý theo các bài nghe gần đây, tìm bài hát hoặc video
+- Thịnh hành: Top 100 Việt Nam và thế giới của YouTube Music
+- Hai chế độ: chỉ nghe nhạc, hoặc xem video 240p – 720p. Ở chế độ video, bấm vào bài là mở toàn màn hình
+- Khi toàn màn hình: chạm để hiện thanh công cụ, vuốt lên để xem video gợi ý, vuốt xuống để ẩn
 - Phát nền khi bấm Home hoặc tắt màn hình, điều khiển từ thông báo, màn hình khoá và tai nghe
-- Tự so giờ máy với giờ mạng khi mở app: máy đã root thì chỉnh luôn giờ hệ thống, chưa root thì mở trang
-  cài đặt giờ; app vẫn chạy được khi giờ máy sai
-- Tự báo và cài bản mới từ GitHub Releases: máy đã root cài thẳng, máy thường phải bấm xác nhận
 - Hàng đợi, phát ngẫu nhiên, lặp lại, yêu thích, nghe gần đây
-- EQ 10 băng (31 Hz – 16 kHz, ±12 dB), 12 mẫu có sẵn, tăng bass, âm lượng trước EQ, mở rộng stereo
-- Bộ giới hạn đỉnh tự động để tránh vỡ tiếng khi tăng mạnh
+- Đăng nhập Google để nghe playlist và video đã thích
 
-## Đăng nhập Google
+**Âm thanh**
 
-Cần tạo mã OAuth riêng, làm một lần và miễn phí:
+- EQ 10 băng (31 Hz – 16 kHz, ±12 dB) với 12 mẫu có sẵn
+- Tăng bass, chỉnh treble (±12 dB), âm lượng trước EQ, mở rộng stereo
+- Tự giới hạn đỉnh để tránh vỡ tiếng khi tăng mạnh
+
+**Tải nhạc**
+
+- Lưu dạng MP3 192 kbps (mặc định) hoặc M4A, tự chọn thư mục lưu
+- Chỉ nên tải nội dung bạn có quyền dùng
+
+**Trên máy đã root**
+
+- Tự chỉnh giờ hệ thống theo giờ mạng khi mở app
+- Cài thẳng bản cập nhật, không cần bấm xác nhận
+
+Máy chưa root vẫn dùng được: app hướng dẫn chỉnh giờ bằng tay và cài bản mới qua trình cài đặt của Android.
+## Đăng nhập Google khi tự build
+
+Bản APK ở trang Releases đã có sẵn phần này. Nếu tự build, cần tạo mã OAuth riêng (miễn phí):
 
 1. Vào https://console.cloud.google.com, tạo một dự án mới.
 2. **APIs & Services > Library**: tìm và bật **YouTube Data API v3**.
 3. **Google Auth Platform** (OAuth consent screen): chọn loại **External**, điền tên app và email. Ở mục
    **Audience**, bấm **Publish app**. Nếu để trạng thái Testing, cứ 7 ngày phải đăng nhập lại.
 4. **Clients > Create client**: chọn loại **TVs and Limited Input devices**.
-5. Chép Client ID và Client secret vào `oauth.properties` ở thư mục gốc, rồi build lại.
+5. Tạo tệp `oauth.properties` ở thư mục gốc rồi build lại:
 
-Khi đăng nhập, Google có thể cảnh báo app chưa được xác minh. Đây là app của chính bạn nên có thể bấm
+       clientId=...
+       clientSecret=...
+
+Khi đăng nhập, Google có thể cảnh báo app chưa được xác minh. Nếu dùng mã của chính bạn thì có thể bấm
 **Advanced** để tiếp tục. App chỉ xin quyền xem (`youtube.readonly`). API không cho đọc lịch sử xem hay danh
 sách gợi ý cá nhân.
 
@@ -54,7 +75,7 @@ Làm một lần: tạo kho **công khai** trên GitHub, ghi `repo=tài-khoản/
 Mỗi lần phát hành:
 
 1. Tăng `versionCode` và `versionName` trong `app/build.gradle`, chạy `.\gradlew.bat assembleRelease`.
-2. Trên GitHub chọn **Releases > Draft a new release**, đặt tag trùng `versionName` (ví dụ `v1.7`), kéo tệp
+2. Trên GitHub chọn **Releases > Draft a new release**, đặt tag trùng `versionName` (ví dụ `v1.8`), kéo tệp
    APK vào, ghi nội dung thay đổi rồi bấm **Publish release**. Không chọn "pre-release".
 
 App kiểm tra mỗi khi mở. Bản mới phải ký cùng khoá với bản đang cài, nên hãy sao lưu `keystore.properties` và
@@ -84,3 +105,7 @@ nhất tại https://github.com/TeamNewPipe/NewPipeExtractor/releases rồi buil
 
 App không dùng API chính thức của YouTube nên không phù hợp với Điều khoản dịch vụ của YouTube và không đưa
 lên Google Play được. NewPipeExtractor dùng giấy phép GPLv3 (jump3r dùng LGPL): nếu phân phối app, phải kèm mã nguồn.
+
+## Tác giả
+
+Mr Hòa – nguyenvanhoa.dn89@gmail.com

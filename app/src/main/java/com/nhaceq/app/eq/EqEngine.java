@@ -1,13 +1,14 @@
 package com.nhaceq.app.eq;
 
 /**
- * Bộ xử lý EQ thuần Java: preamp -> low-shelf -> 10 bộ lọc peaking -> mở rộng stereo -> limiter.
+ * Bộ xử lý EQ thuần Java: preamp -> low-shelf -> 10 bộ lọc peaking -> high-shelf -> mở rộng stereo -> limiter.
  * Chỉ dùng từ một luồng (luồng âm thanh).
  */
 public final class EqEngine {
     private static final double PEAK_Q = 1.41; // độ rộng ~1 quãng tám
-    private static final double SHELF_HZ = 100;
-    private static final int FILTERS = EqConfig.BANDS + 1;
+    private static final double LOW_SHELF_HZ = 100;
+    private static final double HIGH_SHELF_HZ = 6000;
+    private static final int FILTERS = EqConfig.BANDS + 2;
     private static final float CEILING = 0.98f;
 
     private final int channels;
@@ -43,7 +44,8 @@ public final class EqEngine {
         config = c;
         preamp = (float) Math.pow(10, c.preamp / 20);
         side = 1 + c.width;
-        setLowShelf(0, SHELF_HZ, c.bass);
+        setLowShelf(0, LOW_SHELF_HZ, c.bass);
+        setHighShelf(FILTERS - 1, HIGH_SHELF_HZ, c.treble);
         for (int i = 0; i < EqConfig.BANDS; i++) {
             setPeaking(i + 1, EqConfig.FREQUENCIES[i], c.gain(i));
         }
@@ -142,6 +144,23 @@ public final class EqEngine {
                 (a + 1) + (a - 1) * cos + beta,
                 -2 * ((a - 1) + (a + 1) * cos),
                 (a + 1) + (a - 1) * cos - beta);
+    }
+
+    private void setHighShelf(int f, double hz, double db) {
+        if (skip(f, hz, db)) {
+            return;
+        }
+        double a = Math.pow(10, db / 40);
+        double w = 2 * Math.PI * hz / sampleRate;
+        double cos = Math.cos(w);
+        double beta = 2 * Math.sqrt(a) * Math.sin(w) / Math.sqrt(2);
+        store(f,
+                a * ((a + 1) + (a - 1) * cos + beta),
+                -2 * a * ((a - 1) + (a + 1) * cos),
+                a * ((a + 1) + (a - 1) * cos - beta),
+                (a + 1) - (a - 1) * cos + beta,
+                2 * ((a - 1) - (a + 1) * cos),
+                (a + 1) - (a - 1) * cos - beta);
     }
 
     /** Bỏ qua băng phẳng hoặc quá gần tần số Nyquist. */

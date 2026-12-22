@@ -21,7 +21,8 @@ public final class EqStore {
             gains[i] = prefs.getFloat("band" + i, 0);
         }
         config = new EqConfig(prefs.getBoolean("enabled", true), gains,
-                prefs.getFloat("preamp", 0), prefs.getFloat("bass", 0), prefs.getFloat("width", 0));
+                prefs.getFloat("preamp", 0), prefs.getFloat("bass", 0),
+                prefs.getFloat("treble", 0), prefs.getFloat("width", 0));
         processor.setConfig(config);
     }
 
@@ -47,6 +48,7 @@ public final class EqStore {
                 .putBoolean("enabled", value.enabled)
                 .putFloat("preamp", value.preamp)
                 .putFloat("bass", value.bass)
+                .putFloat("treble", value.treble)
                 .putFloat("width", value.width);
         for (int i = 0; i < EqConfig.BANDS; i++) {
             editor.putFloat("band" + i, value.gain(i));

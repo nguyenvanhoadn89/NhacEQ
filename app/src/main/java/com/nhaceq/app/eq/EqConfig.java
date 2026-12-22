@@ -15,10 +15,13 @@ public final class EqConfig {
     public final float preamp;
     /** Tăng trầm (low-shelf 100 Hz), 0..12 dB. */
     public final float bass;
+    /** Tăng giảm cao (high-shelf 6 kHz), -12..12 dB. */
+    public final float treble;
     /** Mở rộng âm trường stereo, 0..1. */
     public final float width;
 
-    public EqConfig(boolean enabled, float[] gains, float preamp, float bass, float width) {
+    public EqConfig(boolean enabled, float[] gains, float preamp, float bass, float treble,
+            float width) {
         if (gains.length != BANDS) {
             throw new IllegalArgumentException("Cần " + BANDS + " băng tần");
         }
@@ -29,11 +32,12 @@ public final class EqConfig {
         }
         this.preamp = clamp(preamp, -MAX_GAIN, MAX_GAIN);
         this.bass = clamp(bass, 0, MAX_GAIN);
+        this.treble = clamp(treble, -MAX_GAIN, MAX_GAIN);
         this.width = clamp(width, 0, 1);
     }
 
     public static EqConfig flat() {
-        return new EqConfig(true, new float[BANDS], 0, 0, 0);
+        return new EqConfig(true, new float[BANDS], 0, 0, 0, 0);
     }
 
     public float gain(int band) {
@@ -49,23 +53,27 @@ public final class EqConfig {
     }
 
     public EqConfig withEnabled(boolean value) {
-        return new EqConfig(value, gains, preamp, bass, width);
+        return new EqConfig(value, gains, preamp, bass, treble, width);
     }
 
     public EqConfig withGains(float[] value) {
-        return new EqConfig(enabled, value, preamp, bass, width);
+        return new EqConfig(enabled, value, preamp, bass, treble, width);
     }
 
     public EqConfig withPreamp(float value) {
-        return new EqConfig(enabled, gains, value, bass, width);
+        return new EqConfig(enabled, gains, value, bass, treble, width);
     }
 
     public EqConfig withBass(float value) {
-        return new EqConfig(enabled, gains, preamp, value, width);
+        return new EqConfig(enabled, gains, preamp, value, treble, width);
+    }
+
+    public EqConfig withTreble(float value) {
+        return new EqConfig(enabled, gains, preamp, bass, value, width);
     }
 
     public EqConfig withWidth(float value) {
-        return new EqConfig(enabled, gains, preamp, bass, value);
+        return new EqConfig(enabled, gains, preamp, bass, treble, value);
     }
 
     private static float clamp(float v, float min, float max) {

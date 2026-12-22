@@ -106,6 +106,33 @@
 
                 <TextView
                     style="@style/SliderLabel"
+                    android:labelFor="@id/treble"
+                    android:text="@string/treble" />
+
+                <TextView
+                    android:id="@+id/treble_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/treble"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="48"
+                android:minHeight="36dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    style="@style/SliderLabel"
                     android:labelFor="@id/preamp"
                     android:text="@string/preamp" />
 

@@ -258,6 +258,13 @@ public class Android6Test {
         assertEquals(-1, EqPresets.match(store.config()));
         assertEquals(12, activity.getSharedPreferences("eq", 0).getFloat("band0", 0), 0);
 
+        store.update(store.config().withTreble(-6));
+        assertEquals(-6, activity.getSharedPreferences("eq", 0).getFloat("treble", 0), 0);
+        EqActivity reopened = Robolectric.buildActivity(EqActivity.class).setup().get();
+        assertEquals("-6.0 dB",
+                ((TextView) reopened.findViewById(R.id.treble_value)).getText().toString());
+        assertEquals(12, ((android.widget.SeekBar) reopened.findViewById(R.id.treble)).getProgress());
+
         activity.findViewById(R.id.enabled).performClick();
         assertFalse(store.config().enabled);
     }

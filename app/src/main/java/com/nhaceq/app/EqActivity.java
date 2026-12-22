@@ -60,9 +60,10 @@ public final class EqActivity extends AppCompatActivity {
             refresh();
         });
 
-        // Preamp: 0..48 ứng với -12..+12 dB; bass: 0..24 ứng với 0..12 dB
+        // Preamp và treble: 0..48 ứng với -12..+12 dB; bass: 0..24 ứng với 0..12 dB
         slider(R.id.preamp, (c, p) -> c.withPreamp((p - 24) / 2f));
         slider(R.id.bass, (c, p) -> c.withBass(p / 2f));
+        slider(R.id.treble, (c, p) -> c.withTreble((p - 24) / 2f));
         slider(R.id.width, (c, p) -> c.withWidth(p / 100f));
 
         findViewById(R.id.reset).setOnClickListener(v -> {
@@ -97,11 +98,14 @@ public final class EqActivity extends AppCompatActivity {
         bands.setGains(config.gains(), config.enabled);
         ((SeekBar) findViewById(R.id.preamp)).setProgress(Math.round(config.preamp * 2) + 24);
         ((SeekBar) findViewById(R.id.bass)).setProgress(Math.round(config.bass * 2));
+        ((SeekBar) findViewById(R.id.treble)).setProgress(Math.round(config.treble * 2) + 24);
         ((SeekBar) findViewById(R.id.width)).setProgress(Math.round(config.width * 100));
         ((TextView) findViewById(R.id.preamp_value)).setText(
                 String.format(Locale.ROOT, "%+.1f dB", config.preamp));
         ((TextView) findViewById(R.id.bass_value)).setText(
                 String.format(Locale.ROOT, "%+.1f dB", config.bass));
+        ((TextView) findViewById(R.id.treble_value)).setText(
+                String.format(Locale.ROOT, "%+.1f dB", config.treble));
         ((TextView) findViewById(R.id.width_value)).setText(
                 String.format(Locale.ROOT, "%d%%", Math.round(config.width * 100)));
         int preset = EqPresets.match(config);
