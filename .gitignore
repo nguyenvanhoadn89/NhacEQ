@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+oauth.properties
+.idea/
+*.iml
+keystore.properties
+*.jks
+.vscode/
+*.apk
+*.aab

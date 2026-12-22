@@ -1,0 +1,128 @@
+plugins {
+    id 'com.android.application'
+}
+
+def oauth = new Properties()
+def oauthFile = rootProject.file('oauth.properties')
+if (oauthFile.exists()) {
+    oauthFile.withInputStream { oauth.load(it) }
+}
+
+def update = new Properties()
+rootProject.file('update.properties').withInputStream { update.load(it) }
+
+// Khoá ký bản phát hành. Mọi bản cập nhật phải ký cùng khoá này, mất khoá là không cập nhật được nữa.
+def releaseKey = new Properties()
+def releaseKeyFile = rootProject.file('keystore.properties')
+if (releaseKeyFile.exists()) {
+    releaseKeyFile.withInputStream { releaseKey.load(it) }
+}
+
+android {
+    namespace 'com.nhaceq.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.nhaceq.app'
+        minSdk 23          // Android 6.0
+        targetSdk 36
+        versionCode 7
+        versionName '1.6'
+        // Giờ máy sớm hơn ngày build thì chắc chắn sai (làm tròn theo ngày để không build lại vô ích)
+        long day = 24L * 60 * 60 * 1000
+        buildConfigField 'long', 'BUILD_DAY', "${System.currentTimeMillis().intdiv(day) * day}L"
+        buildConfigField 'String', 'UPDATE_REPO', "\"${update.getProperty('repo', '').trim()}\""
+        buildConfigField 'String', 'OAUTH_CLIENT_ID', "\"${oauth.getProperty('clientId', '').trim()}\""
+        buildConfigField 'String', 'OAUTH_CLIENT_SECRET', "\"${oauth.getProperty('clientSecret', '').trim()}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        if (releaseKeyFile.exists()) {
+            release {
+                storeFile rootProject.file(releaseKey.getProperty('storeFile'))
+                storePassword releaseKey.getProperty('storePassword')
+                keyAlias releaseKey.getProperty('keyAlias')
+                keyPassword releaseKey.getProperty('storePassword')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Không minify: NewPipeExtractor chạy JavaScript qua Rhino (dùng reflection).
+            minifyEnabled false
+            // Máy không có khoá phát hành thì ký bằng khoá debug để vẫn build thử được
+            signingConfig releaseKeyFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/README.md', 'META-INF/CHANGES', 'META-INF/COPYRIGHT',
+                         'META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*',
+                         'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
+    }
+
+    lint {
+        // Chạy riêng bằng lệnh gradlew lintDebug
+        checkReleaseBuilds false
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            // Robolectric cài bộ mã hoá của Android cho cả tiến trình, làm hỏng HTTPS của test Java thường
+            forkEvery = 1
+            maxParallelForks = 2
+            // Test gọi YouTube thật: gradlew testDebugUnitTest -Plive
+            systemProperty 'live', project.hasProperty('live')
+            testLogging {
+                events 'passed', 'failed', 'skipped'
+                showStandardStreams = true
+                exceptionFormat = 'full'
+            }
+        }
+    }
+}
+
+dependencies {
+    // YouTube thay đổi thường xuyên: khi app báo lỗi tải nhạc, nâng phiên bản này trước tiên.
+    // https://github.com/TeamNewPipe/NewPipeExtractor/releases
+    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.2'
+    // Bản "nio" là bắt buộc để NewPipeExtractor chạy trên Android cũ.
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+
+    implementation 'androidx.media3:media3-exoplayer:1.8.0'
+    implementation 'androidx.media3:media3-session:1.8.0'
+    implementation 'androidx.media3:media3-ui:1.8.0'
+    implementation 'androidx.media3:media3-datasource-okhttp:1.8.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+
+    // Bộ mã hoá MP3 (LAME viết bằng Java), giấy phép LGPL
+    implementation 'de.sciss:jump3r:1.0.5'
+
+    implementation 'androidx.documentfile:documentfile:1.0.1'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    testImplementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
+    testImplementation 'javazoom:jlayer:1.0.1'
+    testImplementation 'org.robolectric:robolectric:4.16'
+    testImplementation 'androidx.test:core:1.6.1'
+}
