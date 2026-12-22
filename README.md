@@ -70,17 +70,14 @@ Cần JDK 17 và Android SDK 36 (đường dẫn SDK đặt trong `local.propert
 
 ## Phát hành bản cập nhật
 
-Làm một lần: tạo kho **công khai** trên GitHub, ghi `repo=tài-khoản/tên-kho` vào `update.properties`.
+1. Tăng `versionCode` và `versionName` trong `app/build.gradle`.
+2. `.\tools\build.ps1 testDebugUnitTest assembleRelease` để test và tạo APK ở thư mục gốc.
+3. Commit và push. Chạy `.\tools\check-secrets.ps1` trước khi commit.
+4. `.\tools\release.ps1 -NotesFile ghi-chu.txt` để đăng APK lên GitHub Releases.
 
-Mỗi lần phát hành:
-
-1. Tăng `versionCode` và `versionName` trong `app/build.gradle`, chạy `.\gradlew.bat assembleRelease`.
-2. Trên GitHub chọn **Releases > Draft a new release**, đặt tag trùng `versionName` (ví dụ `v1.8`), kéo tệp
-   APK vào, ghi nội dung thay đổi rồi bấm **Publish release**. Không chọn "pre-release".
-
-App kiểm tra mỗi khi mở. Bản mới phải ký cùng khoá với bản đang cài, nên hãy sao lưu `keystore.properties` và
-`nhac-youtube-eq-upload.jks`. Hai tệp này cùng `oauth.properties` không được đưa lên GitHub.
-
+App kiểm tra bản mới mỗi khi mở, theo kho ghi trong `update.properties`. Bản mới phải ký cùng khoá với bản đang
+cài, nên hãy sao lưu `keystore.properties` và tệp `.jks`. Hai tệp này cùng `oauth.properties` không được đưa lên
+GitHub.
 ## Khi app không tìm hoặc không phát được nhạc nữa
 
 YouTube thay đổi thường xuyên. Nâng phiên bản `NewPipeExtractor` trong `app/build.gradle` lên bản mới
