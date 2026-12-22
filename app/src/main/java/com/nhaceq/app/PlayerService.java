@@ -48,6 +48,7 @@ public final class PlayerService extends MediaSessionService {
             };
 
     private MediaSession session;
+    private AutoPlay autoPlay;
     private int consecutiveErrors;
 
     @Override
@@ -95,6 +96,8 @@ public final class PlayerService extends MediaSessionService {
                 }
             }
         });
+        autoPlay = new AutoPlay(player, Youtube::mix);
+        player.addListener(autoPlay);
         session = new MediaSession.Builder(this, player)
                 .setSessionActivity(PendingIntent.getActivity(this, 0,
                         new Intent(this, PlayerActivity.class),
@@ -137,6 +140,7 @@ public final class PlayerService extends MediaSessionService {
     @Override
     public void onDestroy() {
         PlaybackSettings.prefs(this).unregisterOnSharedPreferenceChangeListener(settingsListener);
+        autoPlay.release();
         session.getPlayer().release();
         session.release();
         super.onDestroy();

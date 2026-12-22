@@ -17,6 +17,7 @@ có thể kiểm tra trong **Cài đặt > Kiểm tra cập nhật**.
 **Nghe và xem**
 
 - Gợi ý theo các bài nghe gần đây, tìm bài hát hoặc video
+- Bấm một bài ở Trang chủ hoặc kết quả tìm kiếm: tự phát tiếp các bài liên quan theo danh sách Mix của YouTube
 - Thịnh hành: Top 100 Việt Nam và thế giới của YouTube Music
 - Hai chế độ: chỉ nghe nhạc, hoặc xem video 240p – 720p. Ở chế độ video, bấm vào bài là mở toàn màn hình
 - Khi toàn màn hình: chạm để hiện thanh công cụ, vuốt lên để xem video gợi ý, vuốt xuống để ẩn

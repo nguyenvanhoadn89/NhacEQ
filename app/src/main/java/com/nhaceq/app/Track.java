@@ -1,6 +1,7 @@
 package com.nhaceq.app;
 
 import android.net.Uri;
+import android.os.Bundle;
 
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
@@ -10,6 +11,8 @@ import org.json.JSONObject;
 
 /** Một bài nhạc trên YouTube. */
 public final class Track {
+    private static final String EXTRA_MIX = "mix";
+
     public final String id;
     public final String title;
     public final String artist;
@@ -37,6 +40,19 @@ public final class Track {
             metadata.setArtworkUri(Uri.parse(thumbnail));
         }
         return new MediaItem.Builder().setMediaId(id).setMediaMetadata(metadata.build()).build();
+    }
+
+    /** Như {@link #toMediaItem()}, nhưng hết bài sẽ tự phát tiếp các bài liên quan. */
+    public MediaItem toMixItem() {
+        MediaItem item = toMediaItem();
+        Bundle extras = new Bundle();
+        extras.putBoolean(EXTRA_MIX, true);
+        return item.buildUpon().setMediaMetadata(
+                item.mediaMetadata.buildUpon().setExtras(extras).build()).build();
+    }
+
+    static boolean isMixItem(MediaItem item) {
+        return item.mediaMetadata.extras != null && item.mediaMetadata.extras.getBoolean(EXTRA_MIX);
     }
 
     public static Track fromMediaItem(MediaItem item) {

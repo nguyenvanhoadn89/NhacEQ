@@ -101,6 +101,32 @@ public class Android6Test {
                 ((TextView) activity.findViewById(R.id.mini_title)).getText().toString());
     }
 
+    /** Tìm thật rồi bấm kết quả thứ hai: hàng đợi phải là bài đó và các bài liên quan. */
+    @Test
+    public void tappingSearchResultQueuesRelatedTracks() throws Exception {
+        assumeTrue(Boolean.getBoolean("live"));
+        PlaybackSettings.setVideo(ApplicationProvider.getApplicationContext(), false);
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().get();
+        waitFor(() -> activity.controller != null);
+        ((TextView) activity.findViewById(R.id.search_input)).setText("lạc trôi");
+        activity.findViewById(R.id.search_button).performClick();
+        androidx.recyclerview.widget.RecyclerView list = activity.findViewById(R.id.list);
+        TrackAdapter adapter = (TrackAdapter) list.getAdapter();
+        waitFor(() -> adapter.getItemCount() > 3);
+        String chosen = adapter.tracks().get(1).id;
+        activity.onClick(1);
+        Player player = service.get().onGetSession(null).getPlayer();
+        waitFor(() -> player.getMediaItemCount() > 5);
+        assertEquals(chosen, player.getMediaItemAt(0).mediaId);
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (int i = 0; i < player.getMediaItemCount(); i++) {
+            assertTrue(ids.add(player.getMediaItemAt(i).mediaId));
+            if (i < 6) {
+                System.out.println("hàng đợi " + player.getMediaItemAt(i).mediaMetadata.title);
+            }
+        }
+    }
+
     @Test
     public void tappingTrackOpensFullscreenOnlyInVideoMode() throws Exception {
         Application app = ApplicationProvider.getApplicationContext();

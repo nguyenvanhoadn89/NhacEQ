@@ -43,6 +43,8 @@ public final class Youtube {
     public static final String FILTER_SONGS = "music_songs";
     public static final String FILTER_VIDEOS = "videos";
 
+    /** Số trang Mix tối đa phải đọc để tìm được bài mới. */
+    private static final int MIX_PAGES = 3;
     private static final String CHART_VIETNAM = "PL4fGSI1pDJn4bRKr6tjRWaGlqRg_zY_is";
     private static final String CHART_GLOBAL = "PL4fGSI1pDJn6puJdseH2Rt9sMvt9E2M4i";
 
@@ -186,6 +188,34 @@ public final class Youtube {
         return new Paged(ServiceList.YouTube.getPlaylistExtractor(
                 "https://www.youtube.com/playlist?list=" + (vietnam ? CHART_VIETNAM : CHART_GLOBAL)));
     }
+
+    /** Các bài liên quan theo danh sách Mix của YouTube, bỏ những bài trong exclude. */
+    public static List<Track> mix(String videoId, Set<String> exclude)
+            throws IOException, ExtractionException {
+        List<Track> fresh = new ArrayList<>();
+        try {
+            Source source = new Paged(ServiceList.YouTube.getPlaylistExtractor(
+                    "https://www.youtube.com/watch?v=" + videoId + "&list=RD" + videoId));
+            for (int page = 0; page < MIX_PAGES && fresh.isEmpty() && source.hasMore(); page++) {
+                addNew(fresh, source.nextPage(), exclude);
+            }
+        } catch (ExtractionException e) {
+            android.util.Log.w("Youtube", "Không có Mix cho " + videoId, e);
+        }
+        if (fresh.isEmpty()) { // video không phải nhạc thường không có Mix
+            addNew(fresh, related(videoId), exclude);
+        }
+        return fresh;
+    }
+
+    private static void addNew(List<Track> target, List<Track> found, Set<String> exclude) {
+        for (Track track : found) {
+            if (!exclude.contains(track.id)) {
+                target.add(track);
+            }
+        }
+    }
+
     private static List<Track> related(String videoId) throws IOException, ExtractionException {
         StreamExtractor extractor = fetch(videoId);
         InfoItemsCollector<? extends InfoItem, ?> items = extractor.getRelatedItems();

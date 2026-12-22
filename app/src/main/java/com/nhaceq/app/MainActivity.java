@@ -608,6 +608,9 @@ public final class MainActivity extends PlayerScreen implements TrackAdapter.Lis
         }
         if (tab == R.id.tab_queue) {
             controller.seekTo(position, C.TIME_UNSET);
+        } else if (tab == R.id.tab_home) {
+            // Tìm kiếm và gợi ý: phát bài này rồi tới các bài liên quan, không theo danh sách đang hiện
+            controller.setMediaItem(adapter.tracks().get(position).toMixItem());
         } else {
             controller.setMediaItems(items(adapter.tracks()), position, C.TIME_UNSET);
         }

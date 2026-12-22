@@ -26,8 +26,8 @@ android {
         applicationId 'com.nhaceq.app'
         minSdk 23          // Android 6.0
         targetSdk 36
-        versionCode 8
-        versionName '1.7'
+        versionCode 9
+        versionName '1.8'
         // Giờ máy sớm hơn ngày build thì chắc chắn sai (làm tròn theo ngày để không build lại vô ích)
         long day = 24L * 60 * 60 * 1000
         buildConfigField 'long', 'BUILD_DAY', "${System.currentTimeMillis().intdiv(day) * day}L"
